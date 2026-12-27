@@ -90,3 +90,48 @@ if (mainNav) {
     window.addEventListener('scroll', updateNavScroll, { passive: true });
     updateNavScroll();
 }
+
+// Social Media Links (configured in social-links.js)
+function applySocialLinks() {
+    const links = window.SOCIAL_LINKS;
+    if (!links || typeof links !== 'object') return;
+
+    document.querySelectorAll('footer a[data-social]').forEach(anchor => {
+        const key = anchor.getAttribute('data-social');
+        const rawUrl = typeof links[key] === 'string' ? links[key].trim() : '';
+
+        // Validate http/https URL to prevent broken or unsafe links
+        let validUrl = '';
+        if (rawUrl) {
+            try {
+                const parsed = new URL(rawUrl);
+                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                    validUrl = parsed.href;
+                }
+            } catch (err) {
+                validUrl = '';
+            }
+        }
+
+        if (validUrl) {
+            anchor.setAttribute('href', validUrl);
+            anchor.setAttribute('target', '_blank');
+            anchor.setAttribute('rel', 'noopener noreferrer');
+            anchor.removeAttribute('aria-disabled');
+            anchor.removeAttribute('title');
+        } else {
+            anchor.setAttribute('href', '#');
+            anchor.setAttribute('aria-disabled', 'true');
+            anchor.setAttribute('title', `Add your ${anchor.getAttribute('aria-label') || key} URL in social-links.js`);
+            anchor.addEventListener('click', (e) => {
+                e.preventDefault();
+            });
+        }
+    });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applySocialLinks);
+} else {
+    applySocialLinks();
+}
